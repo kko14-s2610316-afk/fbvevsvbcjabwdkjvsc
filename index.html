@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>멘토스 + 콜라 실험 — 학습 목표</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Black+Han+Sans&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8ff00;
+    --accent2: #00e5ff;
+    --text: #f0f0f0;
+    --muted: #888;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Gowun Dodum', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .bubbles-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bubble { position: absolute; border-radius: 50%; background: radial-gradient(circle at 30% 30%, rgba(200,255,0,0.15), transparent 70%); animation: rise linear infinite; }
+  @keyframes rise { 0% { transform: translateY(110vh) scale(0.5); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 0.6; } 100% { transform: translateY(-10vh) scale(1); opacity: 0; } }
+  .container { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+  header { text-align: center; margin-bottom: 3rem; animation: fadeDown 0.8s ease both; }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  .emoji-big { font-size: 4rem; display: block; margin-bottom: 1rem; animation: pop 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.3s both; }
+  @keyframes pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  h1 { font-family: 'Black Han Sans', sans-serif; font-size: clamp(1.6rem,5vw,2.4rem); letter-spacing: -0.02em; line-height: 1.2; color: var(--accent); text-shadow: 0 0 40px rgba(200,255,0,0.3); }
+  .subtitle { margin-top: 0.6rem; font-size: 0.95rem; color: var(--muted); letter-spacing: 0.05em; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 2rem; animation: fadeUp 0.6s ease 0.4s both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .tab { flex: 1; padding: 0.6rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--muted); font-family: 'Gowun Dodum', sans-serif; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .tab:hover { border-color: rgba(200,255,0,0.3); color: var(--text); }
+  .tab.active { background: rgba(200,255,0,0.1); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .panel { display: none; animation: fadeUp 0.4s ease both; }
+  .panel.active { display: block; }
+  .section-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin: 2rem 0 0.8rem; }
+  .obj-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 10px; transition: border-color 0.2s, transform 0.2s; animation: fadeUp 0.5s ease both; }
+  .obj-card:hover { border-color: rgba(200,255,0,0.2); transform: translateX(4px); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; letter-spacing: 0.04em; }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .b1 { background: rgba(0,229,255,0.1); color: #00e5ff; } .b1 .badge-dot { background: #00e5ff; }
+  .b2 { background: rgba(100,210,255,0.1); color: #64d2ff; } .b2 .badge-dot { background: #64d2ff; }
+  .b3 { background: rgba(200,255,0,0.1); color: #c8ff00; } .b3 .badge-dot { background: #c8ff00; }
+  .b4 { background: rgba(255,196,0,0.1); color: #ffc400; } .b4 .badge-dot { background: #ffc400; }
+  .b5 { background: rgba(255,107,53,0.1); color: #ff6b35; } .b5 .badge-dot { background: #ff6b35; }
+  .b6 { background: rgba(255,60,120,0.1); color: #ff3c78; } .b6 .badge-dot { background: #ff3c78; }
+  .obj-text { font-size: 0.9rem; line-height: 1.7; color: #ccc; }
+  .obj-text strong { color: var(--text); font-weight: 600; }
+  .prog-wrap { margin-bottom: 1.5rem; }
+  .prog-top { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .prog-track { background: rgba(255,255,255,0.07); border-radius: 99px; height: 6px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.4s cubic-bezier(0.34,1.2,0.64,1); }
+  .check-item { display: flex; align-items: flex-start; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem; margin-bottom: 8px; cursor: pointer; transition: border-color 0.2s, background 0.2s; user-select: none; }
+  .check-item:hover { border-color: rgba(200,255,0,0.2); }
+  .check-item.done { background: rgba(200,255,0,0.04); border-color: rgba(200,255,0,0.15); }
+  .check-box { width: 20px; height: 20px; min-width: 20px; border: 1.5px solid rgba(255,255,255,0.2); border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; margin-top: 1px; }
+  .check-item.done .check-box { background: var(--accent); border-color: var(--accent); }
+  .check-icon { display: none; width: 10px; height: 14px; border: 2.5px solid #000; border-top: none; border-left: none; transform: rotate(45deg) translate(-1px,-2px); }
+  .check-item.done .check-icon { display: block; }
+  .check-label { font-size: 0.88rem; line-height: 1.6; color: #ccc; }
+  .check-item.done .check-label { color: var(--muted); text-decoration: line-through; }
+  .tip-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.25rem; margin-bottom: 10px; }
+  .tip-title { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
+  .tip-text { font-size: 0.88rem; line-height: 1.7; color: #ccc; }
+  .callout { border-left: 3px solid var(--accent2); background: rgba(0,229,255,0.05); border-radius: 0 10px 10px 0; padding: 0.9rem 1rem; font-size: 0.88rem; color: #aadff5; line-height: 1.7; margin-top: 1rem; }
+  .obj-card:nth-child(1){animation-delay:.05s} .obj-card:nth-child(2){animation-delay:.1s} .obj-card:nth-child(3){animation-delay:.15s} .obj-card:nth-child(4){animation-delay:.2s} .obj-card:nth-child(5){animation-delay:.25s} .obj-card:nth-child(6){animation-delay:.3s}
+</style>
+</head>
+<body>
+<div class="bubbles-bg" id="bubbles"></div>
+<div class="container">
+  <header>
+    <span class="emoji-big">🥤</span>
+    <h1>멘토스 + 콜라 분출 실험</h1>
+    <p class="subtitle">학습 목표 · Bloom's Taxonomy 6단계</p>
+  </header>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('objectives',this)">학습 목표</div>
+    <div class="tab" onclick="switchTab('checklist',this)">체크리스트</div>
+    <div class="tab" onclick="switchTab('tips',this)">실험 팁</div>
+  </div>
+  <div class="panel active" id="panel-objectives">
+    <p class="section-label">지식 · 이해 — 1~2단계</p>
+    <div class="obj-card"><span class="badge b1"><span class="badge-dot"></span>기억하기</span><p class="obj-text"><strong>설명한다</strong> — 탄산음료 속 이산화탄소(CO₂)가 용해되어 있는 원리(헨리의 법칙)를 간단히 설명할 수 있다.</p></div>
+    <div class="obj-card"><span class="badge b2"><span class="badge-dot"></span>이해하기</span><p class="obj-text"><strong>설명한다</strong> — 멘토스 표면의 미세한 구멍(핵 생성 부위)이 CO₂ 기포 생성을 촉진하는 이유를 설명할 수 있다.</p></div>
+    <p class="section-label">적용 · 분석 — 3~4단계</p>
+    <div class="obj-card"><span class="badge b3"><span class="badge-dot"></span>적용하기</span><p class="obj-text"><strong>예측한다</strong> — 멘토스 개수, 콜라 온도, 브랜드를 변인으로 설정하고 분출 높이를 예측하는 가설을 세울 수 있다.</p></div>
+    <div class="obj-card"><span class="badge b4"><span class="badge-dot"></span>분석하기</span><p class="obj-text"><strong>분석한다</strong> — 실험 결과(분출 높이, 시간)를 표와 그래프로 정리하고, 변인에 따른 차이를 분석할 수 있다.</p></div>
+    <p class="section-label">평가 · 창조 — 5~6단계</p>
+    <div class="obj-card"><span class="badge b5"><span class="badge-dot"></span>평가하기</span><p class="obj-text"><strong>평가한다</strong> — 변인 통제가 잘 이루어졌는지 평가하고, 실험의 신뢰도를 높이기 위한 개선 방안을 제안할 수 있다.</p></div>
+    <div class="obj-card"><span class="badge b6"><span class="badge-dot"></span>창조하기</span><p class="obj-text"><strong>설계한다</strong> — 핵 생성 원리를 바탕으로 분출을 극대화하는 새로운 실험 조건을 스스로 설계할 수 있다.</p></div>
+  </div>
+  <div class="panel" id="panel-checklist">
+    <div class="prog-wrap">
+      <div class="prog-top"><span>학습 진행률</span><span id="pct">0%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="cl-items"></div>
+  </div>
+  <div class="panel" id="panel-tips">
+    <p class="section-label">준비물</p>
+    <div class="tip-card"><p class="tip-title">필요한 재료</p><p class="tip-text">콜라 1.5L 페트병 × 3개, 멘토스 민트맛, 자, 스톱워치, 안전 고글, 야외 공간 또는 방수 시트</p></div>
+    <p class="section-label">변인 설정 예시</p>
+    <div class="tip-card"><p class="tip-title">독립변인</p><p class="tip-text">멘토스 개수: 2개 / 4개 / 6개 / 8개</p></div>
+    <div class="tip-card"><p class="tip-title">종속변인</p><p class="tip-text">분출 높이 (cm), 분출 지속 시간 (초)</p></div>
+    <div class="tip-card"><p class="tip-title">통제변인</p><p class="tip-text">콜라 브랜드, 콜라 온도 (20°C), 병 크기 (1.5L)</p></div>
+    <p class="section-label">안전 주의사항</p>
+    <div class="tip-card"><p class="tip-title">⚠ 주의</p><p class="tip-text">반드시 야외 또는 청소하기 쉬운 공간에서 실험하세요. 고글 착용 권장, 분출 직후 병 입구에 얼굴을 가까이 대지 마세요.</p></div>
+    <div class="callout">💡 차가운 콜라(4°C)는 CO₂가 더 많이 녹아 있어 분출이 더 강력해요. 온도 변인 실험에 활용해 보세요!</div>
+  </div>
+</div>
+<script>
+  const bg = document.getElementById('bubbles');
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const s = 10 + Math.random() * 30;
+    b.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${6+Math.random()*10}s;animation-delay:${-Math.random()*12}s;`;
+    bg.appendChild(b);
+  }
+  function switchTab(name, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    el.classList.add('active');
+    if (name === 'checklist') renderChecklist();
+  }
+  const clData = [
+    "헨리의 법칙과 CO₂ 용해 원리를 설명할 수 있다",
+    "멘토스 표면의 핵 생성 원리를 이해했다",
+    "독립·종속·통제 변인을 구분하고 가설을 세웠다",
+    "실험 결과를 표와 그래프로 정리했다",
+    "실험 설계의 문제점을 평가하고 개선안을 제시했다",
+    "분출 극대화를 위한 새로운 실험 조건을 설계했다",
+  ];
+  let checked = new Set();
+  function renderChecklist() {
+    const wrap = document.getElementById('cl-items');
+    wrap.innerHTML = '';
+    clData.forEach((text, i) => {
+      const done = checked.has(i);
+      const div = document.createElement('div');
+      div.className = 'check-item' + (done ? ' done' : '');
+      div.onclick = () => { if(checked.has(i)) checked.delete(i); else checked.add(i); renderChecklist(); };
+      div.innerHTML = `<div class="check-box"><div class="check-icon"></div></div><span class="check-label">${text}</span>`;
+      wrap.appendChild(div);
+    });
+    const pct = Math.round(checked.size / clData.length * 100);
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('prog-fill').style.width = pct + '%';
+  }
+</script>
+</body>
+</html>
